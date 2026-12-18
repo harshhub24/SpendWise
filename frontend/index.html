@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101318">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Spendwise">
+  <meta name="description" content="Spendwise — a private, login-protected dashboard for tracking every rupee you spend.">
+  <title>Spendwise — Personal Expense Tracker</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23059669'/%3E%3Cpath d='M41.5 24.6c-1.8-2.2-4.8-3.6-8.3-3.6-6 0-9.6 2.9-9.6 7.1 0 3.6 2.7 5.4 7.8 6.4l3.4.7c3 .6 4.1 1.4 4.1 2.7 0 1.7-1.9 2.9-4.9 2.9-2.9 0-5.2-1.1-6.8-3.2l-4.4 3.4c2.2 3 5.9 4.7 11.1 4.7 6.6 0 10.5-3.1 10.5-7.6 0-3.9-2.8-5.8-8.3-6.9l-3.3-.7c-2.8-.6-3.8-1.3-3.8-2.5 0-1.6 1.8-2.7 4.4-2.7 2.5 0 4.5.9 5.9 2.6z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/auth.css">
+  <link rel="stylesheet" href="css/shell.css">
+  <link rel="stylesheet" href="css/views.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="js/config.js"></script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+
+  <!-- ============ AUTH (first-run setup / sign in) ============ -->
+  <div id="auth-view" class="auth-view hidden">
+    <aside class="auth-brand">
+      <div class="auth-brand-top">
+        <span class="brand-mark"><i class="fa-solid fa-wallet"></i></span>
+        <span class="brand-name">spendwise<span class="brand-dot">.</span></span>
+      </div>
+      <div class="auth-brand-body">
+        <h2 class="display">Every rupee,<br>accounted for.</h2>
+        <ul class="auth-points">
+          <li><span class="point-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></span><div><strong>Smart quick-add</strong><span>Type “chai 20 upi” and it becomes a proper entry.</span></div></li>
+          <li><span class="point-icon"><i class="fa-solid fa-chart-column"></i></span><div><strong>Clear insights</strong><span>Budgets, monthly history and category breakdowns.</span></div></li>
+          <li><span class="point-icon"><i class="fa-solid fa-lock"></i></span><div><strong>Private by design</strong><span>Your data stays behind your login — no public access.</span></div></li>
+        </ul>
+      </div>
+      <p class="auth-brand-foot">Built for better money habits.</p>
+    </aside>
+
+    <main class="auth-main">
+      <div class="auth-card">
+        <!-- One-time setup -->
+        <section id="setup-panel" class="auth-panel hidden">
+          <p class="eyebrow">One-time setup</p>
+          <h1 class="display">Create your login</h1>
+          <p class="auth-sub">Choose the username and password for this tracker. You'll only be asked for this once — from the next visit, you just sign in.</p>
+          <form id="setup-form" novalidate>
+            <div class="field">
+              <label for="setup-username">Username</label>
+              <div class="input-wrap"><i class="fa-regular fa-user input-icon"></i><input id="setup-username" autocomplete="username" spellcheck="false" placeholder="e.g. ravi.k" required></div>
+              <p class="field-hint">3–24 characters — letters, numbers, dot, dash or underscore.</p>
+            </div>
+            <div class="field">
+              <label for="setup-password">Password</label>
+              <div class="input-wrap">
+                <i class="fa-solid fa-key input-icon"></i>
+                <input id="setup-password" type="password" autocomplete="new-password" placeholder="Minimum 8 characters" required>
+                <button type="button" class="reveal" data-reveal="setup-password" aria-label="Show password"><i class="fa-regular fa-eye"></i></button>
+              </div>
+              <p class="field-hint" id="pw-strength">Use 8+ characters. A mix of letters and numbers is strongest.</p>
+            </div>
+            <div class="field">
+              <label for="setup-confirm">Confirm password</label>
+              <div class="input-wrap">
+                <i class="fa-solid fa-key input-icon"></i>
+                <input id="setup-confirm" type="password" autocomplete="new-password" placeholder="Type the same password again" required>
+                <button type="button" class="reveal" data-reveal="setup-confirm" aria-label="Show password"><i class="fa-regular fa-eye"></i></button>
+              </div>
+            </div>
+            <p class="form-error hidden" id="setup-error" role="alert"></p>
+            <button class="button primary block" type="submit" id="setup-submit"><i class="fa-solid fa-shield-halved"></i> Create login &amp; continue</button>
+          </form>
+        </section>
+
+        <!-- Sign in -->
+        <section id="login-panel" class="auth-panel hidden">
+          <p class="eyebrow">Welcome back</p>
+          <h1 class="display">Sign in</h1>
+          <p class="auth-sub">Enter the username and password you set during first-time setup.</p>
+          <form id="login-form" novalidate>
+            <div class="field">
+              <label for="login-username">Username</label>
+              <div class="input-wrap"><i class="fa-regular fa-user input-icon"></i><input id="login-username" autocomplete="username" spellcheck="false" placeholder="Your username" required></div>
+            </div>
+            <div class="field">
+              <label for="login-password">Password</label>
+              <div class="input-wrap">
+                <i class="fa-solid fa-key input-icon"></i>
+                <input id="login-password" type="password" autocomplete="current-password" placeholder="Your password" required>
+                <button type="button" class="reveal" data-reveal="login-password" aria-label="Show password"><i class="fa-regular fa-eye"></i></button>
+              </div>
+            </div>
+            <p class="form-error hidden" id="login-error" role="alert"></p>
+            <button class="button primary block" type="submit" id="login-submit"><i class="fa-solid fa-arrow-right-to-bracket"></i> Sign in</button>
+          </form>
+        </section>
+      </div>
+      <p class="auth-foot">© <span id="year"></span> Spendwise · Your personal money journal</p>
+    </main>
+  </div>
+
+  <!-- ============ APP ============ -->
+  <div id="app-view" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <span class="brand-mark"><i class="fa-solid fa-wallet"></i></span>
+        <span class="brand-name">spendwise<span class="brand-dot">.</span></span>
+      </div>
+      <nav class="side-nav" aria-label="Main navigation">
+        <button class="nav-item active" data-nav="overview"><i class="fa-solid fa-house"></i><span>Dashboard</span></button>
+        <button class="nav-item" data-nav="transactions"><i class="fa-solid fa-receipt"></i><span>Transactions</span></button>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="account-chip">
+          <span class="avatar" id="avatar">?</span>
+          <span class="account-name" id="sidebar-username">user</span>
+        </div>
+        <button class="icon-button dark" id="logout-button" title="Log out" aria-label="Log out"><i class="fa-solid fa-arrow-right-from-bracket"></i></button>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <span class="topbar-brand">spendwise<span class="brand-dot">.</span></span>
+        <h1 class="view-title" id="view-title">Dashboard</h1>
+        <div class="topbar-actions">
+          <span class="server-status" id="server-status"><span class="status-dot"></span><span class="status-text" id="server-label">Connecting</span></span>
+          <button class="icon-button" id="theme-toggle" aria-label="Toggle color theme"><i class="fa-solid fa-sun"></i></button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- ============ OVERVIEW ============ -->
+        <section class="view" id="view-overview">
+          <div class="overview-head">
+            <div>
+              <p class="eyebrow" id="today-label">—</p>
+              <h2 class="greeting display" id="greeting">Welcome back</h2>
+            </div>
+            <div class="month-switch" role="group" aria-label="Change month">
+              <button class="icon-button" id="month-prev" aria-label="Previous month"><i class="fa-solid fa-chevron-left"></i></button>
+              <span class="month-label display" id="month-label">—</span>
+              <button class="icon-button" id="month-next" aria-label="Next month"><i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+          </div>
+
+          <section class="panel quick-add" aria-labelledby="quick-add-title">
+            <div class="quick-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+            <div class="quick-content">
+              <div class="quick-heading"><h3 id="quick-add-title">Quick add</h3><span class="smart-tag">SMART PARSER</span></div>
+              <form id="quick-form" class="quick-form">
+                <label class="sr-only" for="quick-text">Describe an expense</label>
+                <input id="quick-text" name="text" placeholder='Try “chai 20 upi”, “uber 250” or “groceries 1450 card”' autocomplete="off" required>
+                <button type="submit" class="button primary"><i class="fa-solid fa-plus"></i> Add</button>
+                <button type="button" class="button secondary" id="detail-open"><i class="fa-solid fa-pen"></i><span> Detailed</span></button>
+              </form>
+            </div>
+          </section>
+
+          <section class="panel budget-card">
+            <div class="budget-top">
+              <div>
+                <p class="eyebrow">MONTHLY BUDGET</p>
+                <p class="budget-figures display"><span id="budget-spent">₹0</span><span class="budget-divider"> of </span><span class="budget-total" id="budget-total">₹20,000</span></p>
+              </div>
+              <div class="budget-side">
+                <span class="budget-percent" id="budget-percent">0% used</span>
+                <button class="button secondary compact" id="budget-open"><i class="fa-solid fa-sliders"></i> Edit</button>
+              </div>
+            </div>
+            <div class="progress-track" role="progressbar" aria-label="Budget usage"><div class="progress-fill" id="budget-progress"></div></div>
+            <p class="budget-caption" id="budget-caption">Your budget is ready when you are.</p>
+          </section>
+
+          <section class="kpi-grid" aria-label="Monthly summary">
+            <article class="kpi-card panel">
+              <div class="kpi-top"><span class="kpi-label">Spent this month</span><span class="kpi-icon emerald"><i class="fa-solid fa-arrow-trend-up"></i></span></div>
+              <strong id="kpi-spend" class="kpi-value display">₹0</strong>
+              <span class="kpi-foot" id="kpi-spend-delta">—</span>
+            </article>
+            <article class="kpi-card panel">
+              <div class="kpi-top"><span class="kpi-label">Left to spend</span><span class="kpi-icon indigo"><i class="fa-solid fa-piggy-bank"></i></span></div>
+              <strong id="kpi-remaining" class="kpi-value display">₹0</strong>
+              <span class="kpi-foot" id="kpi-remaining-foot">Against your budget</span>
+            </article>
+            <article class="kpi-card panel">
+              <div class="kpi-top"><span class="kpi-label">Daily average</span><span class="kpi-icon rose"><i class="fa-solid fa-calendar-day"></i></span></div>
+              <strong id="kpi-average" class="kpi-value display">₹0</strong>
+              <span class="kpi-foot">Average per day so far</span>
+            </article>
+            <article class="kpi-card panel">
+              <div class="kpi-top"><span class="kpi-label">Top category</span><span class="kpi-icon amber"><i class="fa-solid fa-chart-pie"></i></span></div>
+              <strong id="kpi-category" class="kpi-value display">—</strong>
+              <span class="kpi-foot" id="kpi-category-foot">No spending yet</span>
+            </article>
+          </section>
+
+          <section class="charts-grid" aria-label="Spending analytics">
+            <article class="panel chart-card">
+              <div class="section-heading"><div><p class="eyebrow">WHERE IT GOES</p><h3>Category breakdown</h3></div><span class="chart-subtitle" id="donut-subtitle">This month</span></div>
+              <div class="chart-wrap donut-wrap"><canvas id="category-chart" aria-label="Category spending chart"></canvas><div class="chart-empty hidden" id="category-empty">Add an expense to see your breakdown</div></div>
+            </article>
+            <article class="panel chart-card">
+              <div class="section-heading"><div><p class="eyebrow">DAY BY DAY</p><h3>Spending trend</h3></div><span class="chart-subtitle" id="trend-subtitle">—</span></div>
+              <div class="chart-wrap"><canvas id="trend-chart" aria-label="Daily spending chart"></canvas><div class="chart-empty hidden" id="trend-empty">No spending recorded this month</div></div>
+            </article>
+          </section>
+
+          <section class="panel recent-card">
+            <div class="section-heading recent-heading">
+              <div><p class="eyebrow">YOUR ACTIVITY</p><h3>Recent transactions</h3></div>
+              <button class="button secondary compact" id="view-all-btn">View all <i class="fa-solid fa-arrow-right"></i></button>
+            </div>
+            <ul class="recent-list" id="recent-list"></ul>
+            <div class="empty-state slim hidden" id="recent-empty"><div class="empty-illustration"><i class="fa-solid fa-receipt"></i></div><h3>Nothing here yet</h3><p>Add your first expense above — it takes seconds.</p></div>
+          </section>
+        </section>
+
+        <!-- ============ TRANSACTIONS ============ -->
+        <section class="view hidden" id="view-transactions">
+          <div class="tx-head">
+            <div>
+              <p class="eyebrow">EVERY ENTRY, ONE PLACE</p>
+              <h2 class="greeting display">All transactions <span id="transaction-count" class="count-pill">0</span></h2>
+            </div>
+            <button class="button primary" id="add-open"><i class="fa-solid fa-plus"></i> Add expense</button>
+          </div>
+          <section class="panel transactions">
+            <div class="filter-toolbar">
+              <label class="search-box"><i class="fa-solid fa-magnifying-glass"></i><span class="sr-only">Search expenses</span><input id="search-input" placeholder="Search title or notes..." type="search"></label>
+              <label><span class="sr-only">Filter by category</span><select id="category-filter"><option value="">All categories</option><option>Food</option><option>Travel</option><option>Bills</option><option>Shopping</option><option>Entertainment</option><option>Health</option><option>Other</option></select></label>
+              <label><span class="sr-only">Filter by payment mode</span><select id="payment-filter"><option value="">All payments</option><option>UPI</option><option>Cash</option><option>Card</option><option>NetBanking</option></select></label>
+              <label><span class="sr-only">Filter by date</span><select id="date-filter"><option value="all">All time</option><option value="today">Today</option><option value="week">This week</option><option value="month">This month</option></select></label>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Transaction</th><th>Category</th><th>Payment</th><th>Date</th><th class="amount-cell">Amount</th><th><span class="sr-only">Actions</span></th></tr></thead>
+                <tbody id="expense-list"><tr class="skeleton-row"><td colspan="6"><span class="skeleton"></span></td></tr></tbody>
+              </table>
+              <div class="empty-state hidden" id="empty-state"><div class="empty-illustration"><i class="fa-solid fa-receipt"></i></div><h3>No transactions found</h3><p>Try changing the filters, or add a new expense.</p></div>
+            </div>
+            <div class="table-foot">
+              <span class="muted" id="table-summary">—</span>
+              <button class="button secondary compact" id="export-inline"><i class="fa-solid fa-download"></i> Export CSV</button>
+            </div>
+          </section>
+        </section>
+      </main>
+
+      <footer class="app-foot"><span>spendwise<span class="brand-dot">.</span></span><span>Built for better money habits</span></footer>
+    </div>
+
+    <!-- Mobile bottom navigation -->
+    <nav class="bottom-nav" aria-label="Mobile navigation">
+      <button class="bottom-item active" data-nav="overview"><i class="fa-solid fa-house"></i><span>Home</span></button>
+      <button class="bottom-add" id="bottom-add" aria-label="Add expense"><i class="fa-solid fa-plus"></i></button>
+      <button class="bottom-item" data-nav="transactions"><i class="fa-solid fa-receipt"></i><span>Activity</span></button>
+      <button class="bottom-item" id="bottom-account"><i class="fa-solid fa-user"></i><span>Account</span></button>
+    </nav>
+  </div>
+
+  <!-- ============ MODALS ============ -->
+  <dialog id="expense-dialog" class="modal">
+    <form id="expense-form" novalidate>
+      <div class="modal-heading"><div><p class="eyebrow">TRANSACTION DETAILS</p><h2 class="display" id="expense-dialog-title">Add expense</h2></div><button class="icon-button close-dialog" type="button" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div>
+      <input type="hidden" id="expense-id">
+      <label>Title<input id="expense-title" maxlength="200" required placeholder="e.g. Weekend groceries"></label>
+      <div class="form-grid">
+        <label>Amount (₹)<input id="expense-amount" type="number" min="0.01" step="0.01" required placeholder="0.00"></label>
+        <label>Date<input id="expense-date" type="date" required></label>
+        <label>Category<select id="expense-category" required><option>Food</option><option>Travel</option><option>Bills</option><option>Shopping</option><option>Entertainment</option><option>Health</option><option>Other</option></select></label>
+        <label>Payment mode<select id="expense-payment" required><option>UPI</option><option>Cash</option><option>Card</option><option>NetBanking</option></select></label>
+      </div>
+      <label>Notes <span class="optional">(optional)</span><textarea id="expense-notes" maxlength="1000" rows="3" placeholder="Add a note..."></textarea></label>
+      <div class="modal-actions"><button class="button secondary close-dialog" type="button">Cancel</button><button class="button primary" type="submit">Save expense</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="budget-dialog" class="modal small-modal">
+    <form id="budget-form" novalidate>
+      <div class="modal-heading"><div><p class="eyebrow">YOUR PLAN</p><h2 class="display">Monthly budget</h2></div><button class="icon-button close-dialog" type="button" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div>
+      <p class="muted modal-copy">Set a monthly spending target. Spendwise shows how much you have left as the month goes on.</p>
+      <label>Budget amount (₹)<input id="budget-input" type="number" min="1" step="1" required></label>
+      <div class="modal-actions"><button class="button secondary close-dialog" type="button">Cancel</button><button class="button primary" type="submit">Save budget</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="account-dialog" class="modal small-modal">
+    <form id="account-form" novalidate>
+      <div class="modal-heading"><div><p class="eyebrow">YOUR LOGIN</p><h2 class="display">Account settings</h2></div><button class="icon-button close-dialog" type="button" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div>
+      <p class="muted modal-copy">Update your username or set a new password. Your current password is always required.</p>
+      <label>Current password<div class="input-wrap compact-wrap">
+        <input id="account-current" type="password" autocomplete="current-password" required>
+        <button type="button" class="reveal" data-reveal="account-current" aria-label="Show password"><i class="fa-regular fa-eye"></i></button>
+      </div></label>
+      <label>Username<div class="input-wrap compact-wrap"><input id="account-username" autocomplete="username" spellcheck="false" maxlength="24"></div></label>
+      <label>New password <span class="optional">(leave blank to keep)</span><div class="input-wrap compact-wrap">
+        <input id="account-password" type="password" autocomplete="new-password" placeholder="Minimum 8 characters">
+        <button type="button" class="reveal" data-reveal="account-password" aria-label="Show password"><i class="fa-regular fa-eye"></i></button>
+      </div></label>
+      <label>Confirm new password <span class="optional">(if changing)</span><div class="input-wrap compact-wrap"><input id="account-confirm" type="password" autocomplete="new-password"></div></label>
+      <p class="form-error hidden" id="account-error" role="alert"></p>
+      <div class="modal-actions"><button class="button secondary close-dialog" type="button">Cancel</button><button class="button primary" type="submit">Save changes</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="confirm-dialog" class="modal small-modal">
+    <div class="modal-heading"><div><p class="eyebrow">PLEASE CONFIRM</p><h2 class="display" id="confirm-title">Are you sure?</h2></div></div>
+    <p class="muted modal-copy" id="confirm-message">This action cannot be undone.</p>
+    <div class="modal-actions">
+      <button class="button secondary" type="button" id="confirm-cancel">Cancel</button>
+      <button class="button danger" type="button" id="confirm-ok"><i class="fa-solid fa-trash"></i> Delete</button>
+    </div>
+  </dialog>
+
+  <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    // PWA: offline app-shell service worker (no-op on unsupported browsers).
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("./sw.js").catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>
